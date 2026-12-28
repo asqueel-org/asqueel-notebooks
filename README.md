@@ -1,8 +1,9 @@
 # Asqueel notebooks
 
 Executable companions to the first ten video lessons at https://asqueel.org/learn/.
-Each notebook installs Asqueel 0.6.0 and includes its own starting state and fictional data.
-Run all cells in order in a fresh kernel. SQLite is in memory: restarting discards the data.
+Each lesson starts with fictional data and installs the course environment
+(`asqueel==0.12.1` and `asqueel-migration==0.7.3`).
+Run all cells in order in a fresh kernel. Restarting the kernel discards the in-memory SQLite data.
 
 Lesson 6 covers GROUP BY and HAVING; lesson 7 focuses on fetch formats and CSV/JSON export.
 Lesson 8 (best buyer) is optional. After lesson 7 you can go directly to lesson 9.
@@ -22,8 +23,21 @@ Neither notebook requires the optional exercise.
 | 9. Writes and transactions | [Open in Colab](https://colab.research.google.com/github/asqueel-org/asqueel-notebooks/blob/main/lesson-09.ipynb) | [Lesson](https://asqueel.org/learn/06-aggregations/) |
 | 10. Python triggers | [Open in Colab](https://colab.research.google.com/github/asqueel-org/asqueel-notebooks/blob/main/lesson-10.ipynb) | [Lesson](https://asqueel.org/learn/10-python-triggers/) |
 
-Colab is a Google service; a Google account is required for execution.
+Sign in with a Google account to run these notebooks in Colab.
 You can also download the notebooks and run them with local Jupyter (Python 3.11+).
-All 137 notebook code cells and final result checks are executed for the Asqueel website.
+
+## Verify the course
+
+Use a disposable Python 3.12 virtual environment for these checks.
+
+```sh
+python -m pip install ipykernel nbclient nbformat
+python scripts/check_course.py --execute
+```
+
+This runs each lesson in a fresh kernel and working directory, checks installed
+versions and requires the final lesson assertions to pass. Add
+`--downloads /path/to/downloads/notebooks` to check byte-for-byte parity with
+a site export. The course pins are independent of the latest library releases.
 
 © 2026 Softwell S.r.l. Licensed under Apache-2.0.
