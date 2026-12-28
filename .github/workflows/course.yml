@@ -1,0 +1,36 @@
+name: Course notebooks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      compare_downloads:
+        description: Compare against the public downloads after site publication
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  lessons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ipykernel nbclient nbformat
+      - run: python scripts/check_course.py --execute
+      - name: Run the same lessons without installation cells in fresh kernels
+        run: |
+          python -m pip check
+          python scripts/check_course.py --execute --preinstalled
+      - name: Check published files
+        if: inputs.compare_downloads
+        run: |
+          mkdir -p "$RUNNER_TEMP/notebooks"
+          for file in lesson-*.ipynb; do
+            curl -fsSL --retry 2 "https://asqueel.org/downloads/notebooks/$file" -o "$RUNNER_TEMP/notebooks/$file"
+          done
+          python scripts/check_course.py --downloads "$RUNNER_TEMP/notebooks"
